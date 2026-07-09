@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GradeMatrix — student performance analytics, probability insights, and study group planning." />
+    <title>GradeMatrix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand-block">
+            <div class="brand-mark" aria-hidden="true">
+              <i class="bi bi-grid-3x3-gap-fill"></i>
+            </div>
+            <div>
+              <h4>GradeMatrix</h4>
+              <p>Performance analytics</p>
+            </div>
+          </div>
+          <button id="sidebarClose" class="sidebar-close d-lg-none" type="button" aria-label="Close menu">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <button class="nav-link active" data-section="overview" data-testid="nav-overview">
+            <i class="bi bi-speedometer2"></i><span>Overview</span>
+          </button>
+          <button class="nav-link" data-section="statistics" data-testid="nav-statistics">
+            <i class="bi bi-bar-chart-line"></i><span>Statistics</span>
+          </button>
+          <button class="nav-link" data-section="probability" data-testid="nav-probability">
+            <i class="bi bi-percent"></i><span>Probability</span>
+          </button>
+          <button class="nav-link" data-section="groups" data-testid="nav-groups">
+            <i class="bi bi-people"></i><span>Study Groups</span>
+          </button>
+          <button class="nav-link" data-section="reports" data-testid="nav-reports">
+            <i class="bi bi-file-earmark-arrow-down"></i><span>Reports</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <p class="eyebrow">Getting started</p>
+          <p>Generate sample data or upload a CSV with student marks and attendance to begin analysis.</p>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="topbar-start">
+            <button id="sidebarOpen" class="sidebar-toggle d-lg-none" type="button" aria-label="Open menu">
+              <i class="bi bi-list"></i>
+            </button>
+            <div class="topbar-title-group">
+              <p class="eyebrow">Dashboard</p>
+              <h1 id="pageTitle">Overview</h1>
+              <div class="topbar-meta">
+                <span class="breadcrumb" id="topbarBreadcrumb">Overview</span>
+                <span class="dataset-chip" id="activeDatasetChip">No dataset selected</span>
+              </div>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <label class="form-label visually-hidden" for="datasetSelect">Dataset</label>
+            <select id="datasetSelect" class="form-select form-select-sm" data-testid="dataset-select"></select>
+            <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle theme">
+              <i class="bi bi-moon-stars" id="themeToggleIcon"></i>
+              <span id="themeToggleLabel">Dark</span>
+            </button>
+            <button id="refreshBtn" class="btn btn-outline-secondary btn-sm" data-testid="refresh-datasets-button">
+              <i class="bi bi-arrow-clockwise"></i><span class="d-none d-sm-inline">Refresh</span>
+            </button>
+            <button id="deleteBtn" class="btn btn-outline-danger btn-sm" data-testid="delete-dataset-button">
+              <i class="bi bi-trash"></i><span class="d-none d-sm-inline">Delete</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="hero card">
+          <div class="hero-content">
+            <div class="hero-copy">
+              <h2>Class performance at a glance</h2>
+              <p>Upload student records, review subject trends, estimate pass probability, and form balanced study groups from one workspace.</p>
+              <div class="hero-quick-stats">
+                <div class="hero-stat">
+                  <strong id="heroStudentsCount">0</strong>
+                  <span>Students</span>
+                </div>
+                <div class="hero-stat">
+                  <strong id="heroClassAvg">0%</strong>
+                  <span>Class average</span>
+                </div>
+                <div class="hero-stat">
+                  <strong id="heroRiskCount">0</strong>
+                  <span>Need support</span>
+                </div>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <div class="input-panel">
+                <p class="input-panel__title">Sample dataset</p>
+                <form id="demoForm" class="input-row">
+                  <input id="demoCount" class="form-control" type="number" min="5" max="150" value="30" placeholder="Students" data-testid="demo-count-input" />
+                  <input id="demoName" class="form-control" placeholder="Dataset name" data-testid="demo-name-input" />
+                  <button class="btn btn-primary" data-testid="generate-demo-button">Generate</button>
+                </form>
+              </div>
+              <div class="input-panel">
+                <p class="input-panel__title">Import CSV</p>
+                <form id="uploadForm" class="input-row">
+                  <input id="csvFile" class="form-control" type="file" accept=".csv" data-testid="upload-csv-input" />
+                  <button class="btn btn-outline-primary" data-testid="upload-csv-button">Upload</button>
+                </form>
+              </div>
+              <div class="input-panel">
+                <p class="input-panel__title">Class upload</p>
+                <form id="classUploadForm" class="input-row input-row--stack">
+                  <input id="classNameInput" class="form-control" placeholder="Class name" data-testid="class-name-input" />
+                  <input id="classCsvFile" class="form-control" type="file" accept=".csv" data-testid="upload-class-csv-input" />
+                  <button class="btn btn-outline-secondary" data-testid="upload-class-button">Upload class</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="messageArea" class="message-area"></section>
+
+        <section id="overview" class="content-section">
+          <div id="summaryCards" class="kpi-grid"></div>
+          <div class="insight-grid">
+            <div class="card panel-card">
+              <div class="section-head">
+                <h5>Subject performance</h5>
+                <span class="soft-pill">Class mean</span>
+              </div>
+              <div id="subjectPulse"></div>
+            </div>
+            <div class="card panel-card">
+              <div class="section-head">
+                <h5>Students below threshold</h5>
+                <span class="soft-pill">Below 60%</span>
+              </div>
+              <div id="riskOverview"></div>
+            </div>
+            <div class="card panel-card">
+              <div class="section-head">
+                <h5>Key metrics</h5>
+                <span class="soft-pill">Summary</span>
+              </div>
+              <div id="momentumOverview"></div>
+            </div>
+          </div>
+          <div class="content-split">
+            <div class="card panel-card panel-card--wide">
+              <div class="section-head">
+                <h5>Student roster</h5>
+                <span class="soft-pill">Click a row for details</span>
+              </div>
+              <div class="table-wrap">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Average</th>
+                      <th>Attendance</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTable"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card panel-card">
+              <div class="section-head">
+                <h5>Highlights</h5>
+                <span class="soft-pill">Current dataset</span>
+              </div>
+              <div id="highlights"></div>
+            </div>
+          </div>
+
+          <section id="studentProfilePage" class="student-profile-shell d-none">
+            <div class="card panel-card">
+              <div class="section-head">
+                <h5>Student profile</h5>
+                <span class="soft-pill">Detailed view</span>
+              </div>
+              <div id="studentProfilePageContent" class="student-profile-page"></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="statistics" class="content-section d-none">
+          <div class="card panel-card">
+            <div class="section-head">
+              <h5>Subject summary</h5>
+              <span class="soft-pill">Mean / median / std</span>
+            </div>
+            <div id="statsTable"></div>
+          </div>
+          <div class="card panel-card">
+            <div class="section-head">
+              <h5>Correlation matrix</h5>
+              <span class="soft-pill">Attendance and scores</span>
+            </div>
+            <div id="statsDetail"></div>
+          </div>
+        </section>
+
+        <section id="probability" class="content-section d-none">
+          <div class="card panel-card">
+            <div class="section-head">
+              <h5>Probability analysis</h5>
+              <span class="soft-pill">Pass / A / high score</span>
+            </div>
+            <div id="probabilityContent"></div>
+          </div>
+        </section>
+
+        <section id="groups" class="content-section d-none">
+          <div class="content-split content-split--groups">
+            <div class="card panel-card">
+              <div class="section-head">
+                <h5>Study groups</h5>
+                <span class="soft-pill">Similarity-based</span>
+              </div>
+              <div id="groupsContent"></div>
+            </div>
+            <div class="card panel-card">
+              <div class="section-head">
+                <h5>Study buddies</h5>
+                <span class="soft-pill">Cosine similarity</span>
+              </div>
+              <div id="buddyPairingsContent"></div>
+            </div>
+            <div class="card panel-card">
+              <div class="section-head">
+                <h5>Group details</h5>
+                <span class="soft-pill">Selected group</span>
+              </div>
+              <div id="groupDetailPanel" class="empty-state">Select a group to view members and cohesion score.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reports" class="content-section d-none">
+          <div class="card panel-card">
+            <div class="section-head">
+              <h5>Export reports</h5>
+              <span class="soft-pill">JSON and CSV</span>
+            </div>
+            <div id="reportContent"></div>
+          </div>
+        </section>
+
+        <footer class="app-footer">
+          <span>GradeMatrix — Student Performance &amp; Study Group Analyzer</span>
+          <span id="footerYear"></span>
+        </footer>
+      </main>
+    </div>
+
+    <div id="studentModal" class="student-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+      <div class="student-modal__backdrop" data-close-modal></div>
+      <div class="student-modal__panel card">
+        <button class="student-modal__close" type="button" data-close-modal aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <div id="studentProfileContent"></div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
