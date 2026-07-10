@@ -27,6 +27,13 @@ GradeMatrix ingests student records (Math, Science, English marks and attendance
 cd app/backend
 pip install -r requirements.txt
 uvicorn main:app --host 127.0.0.1 --port 8001
+
+            or
+
+cd C:\Users\rishi\Desktop\RishiProject\RishiProject\app\backend
+..\..\..\.venv\Scripts\python.exe -m pip install fastapi==0.110.1 uvicorn==0.25.0 pandas numpy scikit-learn python-multipart
+..\..\..\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8001
+
 ```
 
 Open [http://127.0.0.1:8001](http://127.0.0.1:8001) in your browser.
